@@ -96,7 +96,7 @@ public class Grille {
          */
     }
 
-    public void buildGrille(int ligne, int colonne) {
+    public boolean buildGrille(int ligne, int colonne) {
         //Condition Success Remplir une Grille ( C est aussi la condition de victoire du jeu )
         if (ligne == 9) {
             System.out.println("Succes Fonction");
@@ -107,10 +107,49 @@ public class Grille {
         // Si colonne vaut 8, c est bout d'une ligne => on reset colonne : repart debut ligne || sinon rajoute + 1, continue parcours ligne.
         int colonneSuivante = (colonne == 8)? 0 : colonne + 1;
         // Le départ du remplissage : On part d'un chiffre aleatoire. On appellera la fonction en choisisant la premiere case.
+        // Le depârt des DOMINOS , il faut une valeur aleatoire pour ne pas avoir toujours les MEMES GRILLES
         int depart = genererNombreAleatoire(1,9);
         // Boucle Essais Récursif
         for (int i = 0; i < 9; i++) {
-
+            /**
+             * Algo Decalage Circulaire :
+             * On prend le chiffre de depart aleatoire :
+             * on rajoute la valeur de i (0 à 8)
+             * modulo 9 (ne donne que 0 à 8 )
+             * la valeur de i incrémente de +1 la valeur total
+             * -1 permet d'éviter que 9 % 9 donne Zero ( on veut 9 )
+             * et on retabli ce qu on a changer avec le +1
+             * on a créer un écart type pour faire notre décalage
+             * la seule façon d'avoir 0 serait de mettre une valeur interdite (10)
+             * la seule façon de dépasser 9 serait d'augmenter le modulo
+             */
+            /**
+             * // 1. Si la récursion suivante renvoie TRUE, alors MOI AUSSI je renvoie TRUE
+             * if (buildGrille(ligneSuivante, colonneSuivante)) {
+             *     return true;
+             * }
+             *
+             * // 2. Si on arrive ICI, c'est que la récursion a renvoyé FALSE (échec plus loin)
+             * // On annule notre choix (Backtrack) et la boucle 'for' testera le i suivant
+             * this.grilleSudoku[ligne][colonne] = 0;
+             */
+            int decalageCirgulaire = ((depart + i - 1) % 9) + 1;
+            // On test ce chiffre (DECALAGECIRCULAIRE) il devient VALEUR dans la fonction estValide();
+            if (estValide(ligne, colonne, decalageCirgulaire)) {
+                // On peut inserer la valeur à la case Correspondante, elle a été testée
+                this.grilleSudoku[ligne][colonne] = decalageCirgulaire;
+                //RECURSION
+                if (buildGrille(ligneSuivante, colonneSuivante)) {
+                    return true;
+                }
+                // ECHEC RECURSION = RETOUR EN ARRIERE / BACKTRACKING (gommage)
+                else {
+                    this.grilleSudoku[ligne][colonne] = 0;
+                }
+            }
         }
+        return false;
     }
+
+
 }
