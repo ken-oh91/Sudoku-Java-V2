@@ -1,4 +1,5 @@
 import java.util.Scanner;
+
 public class SudokuController {
     private Scanner scanner;
     private Grille grille;
@@ -9,7 +10,6 @@ public class SudokuController {
         this.grille = new Grille();
         this.view = new ConsoleView();
     }
-
 
     public void saisirCase(String message) {
         view.afficherMessage("Entrez votre coup (ligne,colonne,valeur) ex: 1,2,5 :");
@@ -36,7 +36,7 @@ public class SudokuController {
             System.err.println("ERREUR : Saisie non numérique !");
             e.printStackTrace();
         } catch (IllegalArgumentException e) {
-        System.err.println("ERREUR FORMAT : " + e.getMessage());
+            System.err.println("ERREUR FORMAT : " + e.getMessage());
         } finally {
             view.afficherMessage("--- Fin de la tentative de saisie ---");
         }
@@ -48,17 +48,41 @@ public class SudokuController {
             scanner.next();
             System.out.println("Erreur, recommencez.");
         }
-        return scanner.hasNextInt();
+        return scanner.nextInt();
     }
-
 
     public void jouer() {
         view.afficherMessage("Bonjour, vous êtes arrivé dans mon jeu de Sudoku Anti Symetric");
         System.out.println("Entrez votre pseudo : ");
         String pseudo = scanner.nextLine();
         System.out.println("Bienvenue " + pseudo +" Nous allons pouvoir Jouer : \n 1");
-        System.out.println("Entrez un numéro de Ligne : ");
 
+        // Initialisation de la partie
+        this.genererPartie();
+
+        // On récupère le plateau depuis l'objet grille pour l'afficher
+        view.afficherGrille(grille.getGrilleSudoku());
     }
 
+    // Dans SudokuController.java
+    public void genererPartie() {
+        // CORRECTION : On appelle la méthode DEPUIS l'objet grille
+        // On lance le premier domino à la case (0,0)
+        boolean succes = grille.buildGrille(0, 0);
+
+        if (succes) {
+            view.afficherMessage("La grille a été générée avec succès !");
+        } else {
+            view.afficherMessage("Erreur : Impossible de générer une grille valide.");
+        }
+    }
+/**2. Ce qui va se passer dans la mémoire (Stack)
+ Dès que tu tapes buildGrille(0, 0), Java va créer une "pile" d'appels impressionnante :
+ buildGrille(0, 0) appelle buildGrille(0, 1)...
+ ... qui appelle buildGrille(0, 2)...
+ ... jusqu'à buildGrille(8, 8).
+ Si la case (8, 8) trouve un chiffre, elle appelle buildGrille(9, 0).
+ buildGrille(9, 0) touche la condition if (ligne == 9) et renvoie true.
+ C'est là que le signal "Succès" remonte toute la pile comme une décharge électrique jusqu'à ton premier appel.
+ */
 }

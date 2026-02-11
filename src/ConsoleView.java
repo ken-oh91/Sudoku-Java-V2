@@ -4,7 +4,7 @@ public class ConsoleView {
         System.out.println(message);
     }
 
-    public void afficherGriller(int grille[][]) {
+    public void afficherGrille(int grille[][]) {
         for (int[] ligne : grille) {
             System.out.println("-----ligne----");
             for (int cellule : ligne) {

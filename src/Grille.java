@@ -11,6 +11,9 @@ public class Grille {
      */
     private int[][] grilleSudoku = new int[9][9]; // Ceci est une grille de Sudoku
 
+    public int[][] getGrilleSudoku() {
+        return grilleSudoku;
+    }
 
     public boolean placerChiffre(int ligne, int colonne, int valeur) {
         if (ligne < 0 || ligne > 8 || colonne < 0 || colonne > 8) {
@@ -135,19 +138,28 @@ public class Grille {
              */
             int decalageCirgulaire = ((depart + i - 1) % 9) + 1;
             // On test ce chiffre (DECALAGECIRCULAIRE) il devient VALEUR dans la fonction estValide();
+
             if (estValide(ligne, colonne, decalageCirgulaire)) {
                 // On peut inserer la valeur à la case Correspondante, elle a été testée
                 this.grilleSudoku[ligne][colonne] = decalageCirgulaire;
                 //RECURSION
+                // RECURSION : On demande à la case suivante de faire son travail
+                // Si elle renvoie true, c'est que TOUT le reste de la grille est possible
                 if (buildGrille(ligneSuivante, colonneSuivante)) {
-                    return true;
+                    return true; // On propage le succès vers le haut
                 }
-                // ECHEC RECURSION = RETOUR EN ARRIERE / BACKTRACKING (gommage)
+                // BACKTRACKING : Si on arrive ici, c'est que buildGrille a renvoyé false
+                // Le chiffre choisi était "valide" mais bloquait le futur. On annule !
                 else {
                     this.grilleSudoku[ligne][colonne] = 0;
                 }
             }
         }
+        // 4. ÉCHEC : Si on a testé 1 à 9 et rien n'a marché, on dit "false" à la case d'avant
+        // 4. ÉCHEC : Si on a testé 1 à 9 et rien n'a marché, on dit "false" à la case d'avant
+        // 4. ÉCHEC : Si on a testé 1 à 9 et rien n'a marché, on dit "false" à la case d'avant
+        // 4. ÉCHEC : Si on a testé 1 à 9 et rien n'a marché, on dit "false" à la case d'avant
+        System.out.println("Impasse à la ligne " + ligne + ", je recule...");
         return false;
     }
 
